@@ -20,7 +20,7 @@ https://github.com/MasahikoSawada/DatabaseLoungeTokyo/tree/master/draft_about_ba
 - 「1つのテーブルだけもとに戻したい」時にどうする？
 >   - MySQLは別の場所にフルリストアしてから、そのテーブルだけ `FLUSH TABLES FOR EXPORT` か `mysqldump`
   - Oracle Databaseも同様の考え方・手順で、テーブルを過去の状態に戻すことができます。
-  - 12.1から、リストア→テーブルデータをexport→importという一連の手順を自動化するコマンドが提供され(RMAN RECOVER TABLEコマンド)
+  - 12.1から、リストア→テーブルデータをexport→importという一連の手順を自動化するコマンドが提供されました。(RMAN RECOVER TABLEコマンド)
     http://docs.oracle.com/cd/E49329_01/backup.121/b71297/rcmresind.htm#BEIECIDJ
   - 別サーバに一時的にリストアすると、厳密にはその分の追加ライセンスが必要になる（悩ましい・・・）
 
@@ -28,12 +28,12 @@ https://github.com/MasahikoSawada/DatabaseLoungeTokyo/tree/master/draft_about_ba
 >   - もし興味があれば、XtraBackupの動作原理を説明します（たぶん、OracleやPostgreSQLの物理バックアップに似てます）
   - RMANのBACKUP DATABASE PLUS ARCHIVELOGコマンドを使用すると、データベース全体の物理バックアップを取得しつつ、アーカイブログファイルのバックアップも取得してくれます。これにより、バックアップ出力先に、取得した物理バックアップを用いた復旧作業（リストア＋リカバリ）ができることが保証されます。
   - クラッシュリカバリーは原則的に自動的に実行されます。インスタンスダウンが発生した場合を例に取ると、次回インスタンス起動時にクラッシュリカバリーが自動的に実行されます。
-  - メディアリカバリは、RMANでrestore database、recover databaseを実行するだけでOK。
+  - メディアリカバリは、RMANでrestore database、recover databaseを実行するだけでOKです。
 
 - バックアップって稼働系から取るのが常識？
 >   - MySQLはバックアップ専用スレーブ（Not 稼働系）を作ることが少なくない
-  - レプリケーション環境を構成する機能であるDataGuardは、Enterprise Edition限定の機能で、そもそも全てのOracle Database環境で使用できるものではありません。DataGuardを使用していない／使用できない環境では、稼働系でバックアップを取得せざるを得ません。
   - DataGuard（フィジカルスタンバイ）を使用している環境では、稼働系でも待機系でもバックアップを取得できます。
+  - ただし、DataGuardはEnterprise Edition限定の機能で、すべてのOracle Database環境で使用できるものではありません (><;)
 
 - バックアップに関して（他のDBMSでできるかどうかは置いておいて）一番お気に入りの機能を教えてください :)
 >   - MySQLだったら、レプリケーションが楽なのでバックアップ専用スレーブという選択肢がフツーにあること、かなあ。。
@@ -44,14 +44,14 @@ https://github.com/MasahikoSawada/DatabaseLoungeTokyo/tree/master/draft_about_ba
 
 - フル、差分、増分バックアップ、どうやってやる？ どれくらいのスパンにする？ （雑に）
 >   - MySQLに（原則）差分バックアップはないです。ウチの環境だと、デイリーでフルバックアップ + ストリームで増分バックアップ（バイナリーログバックアップ、 `log_slave_updates` の場合を含む）
-  - 環境固有の条件に強く依存するので一概に言えない（データサイズおよびサービス停止時間・サービス負荷が軽い時間）・・・
+  - 環境固有の条件（データサイズおよびサービス停止時間・サービス負荷が軽い時間）に強く依存するので一概に言えない・・・
   - オラクル社は、初回のみレベル0の増分バックアップ(ベースとなるバックアップ)を取得し、移行は日次でレベル1の増分バックアップ(いわゆる増分バックアップ)を取得し、増分更新バックアップによるロールフォワードを適用しておくことを推奨している。
 
 - 論理バックアップのパラレルリストアの仕組みってあります？
 >   - MySQLだと今のところMyDumper一択
-  - export/importユーティリティであるDataPumpでは★★★
-    とはいえ、物理バックアップがバックアップの主流です。
-    物理バックアップについては、バックアップ、リストアおよびリカバリをパラレルで処理可能です（ただし、Enterprise Editionが必要なはず）
+  - export/importユーティリティであるDataPumpでは、exportとimportの両方でパラレル処理が実行可能です。
+  - 物理バックアップでも、バックアップ、リストアおよびリカバリをパラレルで処理可能です
+  - ただし、論理バックアップ、物理バックアップともにパラレル処理にはEnterprise Editionが必要・・・
 
 > ## for Oracle 
 > 
