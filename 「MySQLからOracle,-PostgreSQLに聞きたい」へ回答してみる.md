@@ -57,6 +57,7 @@ https://github.com/MasahikoSawada/DatabaseLoungeTokyo/tree/master/draft_about_ba
 > 
 > - RMANってどこまで追加費用なしで使えるの？
 >   - や、そもそもどんな機能があるのかよくわかってないですが
+
   - RMANのどの機能が使用OKか、NGかは、使用しているEditionに依存します。
   - 大規模環境向けの機能、高度な高可用性関連の機能は、Enterprise Editionでないと使用できません。
     - パラレルバックアップ
